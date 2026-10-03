@@ -420,7 +420,17 @@ add_bundle(Socket/Socket 2.009
 	perl/cpan/Socket/Socket.c
 )
 
-add_bundle(Storable/Storable 2.4
+# Match MakeMaker's VERSION_FROM so the XS bootstrap agrees with Storable.pm.
+set(storable_module "${CMAKE_CURRENT_SOURCE_DIR}/perl/dist/Storable/Storable.pm")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${storable_module}")
+file(STRINGS "${storable_module}" storable_version_line
+	REGEX "^\\$VERSION = '[0-9]+\\.[0-9]+';"
+)
+string(REGEX MATCH "[0-9]+\\.[0-9]+" storable_version "${storable_version_line}")
+if(NOT storable_version)
+	message(FATAL_ERROR "Cannot determine Storable XS version from ${storable_module}")
+endif()
+add_bundle(Storable/Storable "${storable_version}"
 	perl/dist/Storable/Storable.c
 )
 
